@@ -15,10 +15,14 @@ Pré-requisito: [.NET 10 SDK](https://dotnet.microsoft.com/download).
 dotnet run --project src/GeradorProvas.Apresentacao
 ```
 
-A API sobe em `http://localhost:5000`. Abra
-`src/GeradorProvas.Apresentacao/GeradorProvas.http` no Visual Studio, VS Code (extensão REST Client)
-ou Rider e execute as requisições de cima para baixo: o arquivo cadastra questões, lista, gera
-provas, consulta e, no final, mostra os casos de erro.
+A API sobe em `http://localhost:5000`. Há duas formas de usá-la:
+
+- **Swagger:** abra `http://localhost:5000/swagger` no navegador. Cada rota tem o requisito que
+  atende (RF01…RF05), os status possíveis e um exemplo válido já preenchido: é só clicar em
+  **Try it out** e **Execute**. No Visual Studio, o navegador já abre nessa página ao rodar.
+- **Arquivo `.http`:** abra `src/GeradorProvas.Apresentacao/GeradorProvas.http` no Visual Studio,
+  VS Code (extensão REST Client) ou Rider e execute as requisições de cima para baixo: o arquivo
+  cadastra questões, lista, gera provas, consulta e, no final, mostra os casos de erro.
 
 Os dados ficam em memória: ao reiniciar a API, tudo volta ao zero e os ids recomeçam em 1.
 
@@ -41,7 +45,7 @@ GeradorProvas.Apresentacao  ──►  GeradorProvas.Aplicacao  ──►  Gerad
 | `GeradorProvas.Dominio` | Entidades que validam a si mesmas. Não referencia nenhum projeto. | `Alternativa`, `Questao`, `Prova`, `RegraNegocioException` |
 | `GeradorProvas.Aplicacao` | Casos de uso, contratos (interfaces), DTOs e conversões. | `ServicoCadastroQuestao`, `ServicoConsultaQuestao`, `ServicoGeradorProva`, `ServicoConsultaProva`, `MapeadorProva`, `MapeadorQuestao` |
 | `GeradorProvas.Infraestrutura` | Implementações concretas dos contratos. | `RepositorioQuestoesEmMemoria`, `RepositorioProvasEmMemoria`, `EmbaralhadorAleatorio` |
-| `GeradorProvas.Apresentacao` | HTTP: controllers, tradução de exceções e composição da injeção de dependência. | `QuestoesController`, `ProvasController`, `TratadorDeExcecoes`, `Program.cs` |
+| `GeradorProvas.Apresentacao` | HTTP: controllers, tradução de exceções, documentação (Swagger) e composição da injeção de dependência. | `QuestoesController`, `ProvasController`, `TratadorDeExcecoes`, `DocumentacaoDaApi`, `Program.cs` |
 
 Configurações comuns (`net10.0`, C# 14, nullable, namespace raiz) ficam em
 `Directory.Build.props`, para não serem repetidas em cada `.csproj`.
@@ -105,7 +109,7 @@ O projeto `tests/GeradorProvas.Testes` (xUnit) tem uma pasta por camada:
 | `Dominio` | RN01 (campos obrigatórios, 2 a 5 alternativas, exatamente uma correta), RN03 (prova sem questão repetida), encapsulamento das listas. |
 | `Infraestrutura` | Ids sequenciais (RN05), ids que não se repetem com requisições simultâneas, filtros por disciplina e conteúdo, embaralhamento sem perder nem repetir questões. |
 | `Aplicacao` | Letras A, B, C… e letra correta (RN04), sorteio pela ordem do embaralhador, numeração a partir de 1, RN02, validações do pedido de prova e consulta igual à geração (RF05). |
-| `Api` | O contrato HTTP de RF01 a RF05: status 201/200/400/404/422, header `Location` e nomes dos campos no JSON. |
+| `Api` | O contrato HTTP de RF01 a RF05: status 201/200/400/404/422, header `Location` e nomes dos campos no JSON. Também confere que o Swagger abre e que os exemplos dele são aceitos pela API. |
 
 Dois pontos que mostram os princípios da disciplina funcionando:
 

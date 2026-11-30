@@ -207,14 +207,17 @@ Implementa `IEmbaralhador` ([6](../src/GeradorProvas.Infraestrutura/Embaralhador
 
 #### `QuestoesController`, [QuestoesController.cs](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs)
 - *Onde está a rota `/questoes`?* [7](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L7).
-- RF01 `POST`: [19-24](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L19-L24). O `201 Created` com o id sai da linha [23](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L23).
-- RF02 `GET /questoes/{id}`: [26-28](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L26-L28).
-- RF03 `GET /questoes?disciplina=...`: [30-32](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L30-L32).
+- RF01 `POST`: [20-28](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L20-L28). O `201 Created` com o id sai da linha [27](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L27).
+- RF02 `GET /questoes/{id}`: [30-35](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L30-L35).
+- RF03 `GET /questoes?disciplina=...`: [37-44](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L37-L44).
 - *Tem regra de negócio aqui?* Não. Cada ação só recebe o DTO e chama o serviço.
+- *E os `/// <summary>` e `[ProducesResponseType]` em cima das ações?* São só documentação para o
+  Swagger: o texto que aparece na tela ([20](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L20)) e os status que a
+  rota pode devolver ([22-23](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L22-L23)). Não mudam o comportamento.
 
 #### `ProvasController`, [ProvasController.cs](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs)
-- RF04 `POST /provas`: [19-24](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L19-L24).
-- RF05 `GET /provas/{id}`: [26-28](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L26-L28).
+- RF04 `POST /provas`: [20-29](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L20-L29).
+- RF05 `GET /provas/{id}`: [31-36](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L31-L36).
 
 #### `TratadorDeExcecoes`, [TratadorDeExcecoes.cs](../src/GeradorProvas.Apresentacao/TratadorDeExcecoes.cs)
 - *Onde o 404 acontece?* Aqui, e não no controller: [38-44](../src/GeradorProvas.Apresentacao/TratadorDeExcecoes.cs#L38-L44) traduz
@@ -226,11 +229,23 @@ Implementa `IEmbaralhador` ([6](../src/GeradorProvas.Infraestrutura/Embaralhador
 
 #### `Program.cs`, [Program.cs](../src/GeradorProvas.Apresentacao/Program.cs)
 É a **composição**: o único lugar que sabe quais classes concretas existem.
-- Repositórios `Singleton` ([12-13](../src/GeradorProvas.Apresentacao/Program.cs#L12-L13)): as listas sobrevivem entre requisições.
-- O `Random` compartilhado ([14](../src/GeradorProvas.Apresentacao/Program.cs#L14)).
-- Qual embaralhador a API usa ([15](../src/GeradorProvas.Apresentacao/Program.cs#L15)).
-- Os quatro serviços `Scoped` ([16-19](../src/GeradorProvas.Apresentacao/Program.cs#L16-L19)).
-- O tratador de exceções ([9](../src/GeradorProvas.Apresentacao/Program.cs#L9) e [23](../src/GeradorProvas.Apresentacao/Program.cs#L23)).
+- Repositórios `Singleton` ([13-14](../src/GeradorProvas.Apresentacao/Program.cs#L13-L14)): as listas sobrevivem entre requisições.
+- O `Random` compartilhado ([15](../src/GeradorProvas.Apresentacao/Program.cs#L15)).
+- Qual embaralhador a API usa ([16](../src/GeradorProvas.Apresentacao/Program.cs#L16)).
+- Os quatro serviços `Scoped` ([17-20](../src/GeradorProvas.Apresentacao/Program.cs#L17-L20)).
+- O tratador de exceções ([9](../src/GeradorProvas.Apresentacao/Program.cs#L9) e [24](../src/GeradorProvas.Apresentacao/Program.cs#L24)).
+- O Swagger: registrado em [10](../src/GeradorProvas.Apresentacao/Program.cs#L10) e ligado só em desenvolvimento em [26-28](../src/GeradorProvas.Apresentacao/Program.cs#L26-L28).
+
+#### `DocumentacaoDaApi`, [DocumentacaoDaApi.cs](../src/GeradorProvas.Apresentacao/Documentacao/DocumentacaoDaApi.cs)
+Toda a configuração do Swagger fica aqui, para o `Program.cs` mostrar só a composição das camadas.
+- *Onde está o título da tela?* [16](../src/GeradorProvas.Apresentacao/Documentacao/DocumentacaoDaApi.cs#L16).
+- *Quem gera a documentação e quem desenha a tela?* O .NET gera a descrição OpenAPI em
+  `/openapi/v1.json` ([25](../src/GeradorProvas.Apresentacao/Documentacao/DocumentacaoDaApi.cs#L25)), e o Swagger UI lê essa
+  descrição e desenha a tela em `/swagger` ([26](../src/GeradorProvas.Apresentacao/Documentacao/DocumentacaoDaApi.cs#L26)).
+
+#### `ExemplosDaDocumentacao`, [ExemplosDaDocumentacao.cs](../src/GeradorProvas.Apresentacao/Documentacao/ExemplosDaDocumentacao.cs)
+Põe exemplos válidos no "Try it out" ([14-26](../src/GeradorProvas.Apresentacao/Documentacao/ExemplosDaDocumentacao.cs#L14-L26)). Sem isso, o Swagger
+preencheria `"string"` em tudo e só uma alternativa, e a API responderia 400.
 
 #### `GeradorProvas.http`, [GeradorProvas.http](../src/GeradorProvas.Apresentacao/GeradorProvas.http)
 O roteiro da demonstração: cadastra questões, consulta, lista, gera provas e mostra os erros.
@@ -253,7 +268,7 @@ aberto para extensão?"* **Sim.** O desenho do quadro bate com o código:
    construtor ([14](../src/GeradorProvas.Aplicacao/Servicos/ServicoGeradorProva.cs#L14)) e uso ([59](../src/GeradorProvas.Aplicacao/Servicos/ServicoGeradorProva.cs#L59)).
    Em nenhum lugar ele cita `EmbaralhadorAleatorio`.
 2. A implementação fica em outra camada ([EmbaralhadorAleatorio.cs](../src/GeradorProvas.Infraestrutura/EmbaralhadorAleatorio.cs)).
-3. Quem escolhe a implementação é uma linha só: [Program.cs:15](../src/GeradorProvas.Apresentacao/Program.cs#L15).
+3. Quem escolhe a implementação é uma linha só: [Program.cs:16](../src/GeradorProvas.Apresentacao/Program.cs#L16).
 
 **Os princípios envolvidos, em uma frase cada:**
 - **OCP (aberto/fechado):** para ter um jeito novo de embaralhar, eu **crio** uma classe nova
@@ -314,7 +329,7 @@ public class EmbaralhadorPorAssunto : IEmbaralhador
 }
 ```
 
-**2.** Trocar uma linha no [Program.cs:15](../src/GeradorProvas.Apresentacao/Program.cs#L15):
+**2.** Trocar uma linha no [Program.cs:16](../src/GeradorProvas.Apresentacao/Program.cs#L16):
 
 ```csharp
 builder.Services.AddScoped<IEmbaralhador, EmbaralhadorPorAssunto>();
@@ -324,7 +339,7 @@ O `ServicoGeradorProva`, a interface, os controllers e os testes do serviço con
 É isso que "fechado para modificação, aberto para extensão" quer dizer na prática.
 
 O mesmo vale para os repositórios: se um dia tiver banco de dados, cria-se um
-`RepositorioQuestoesSql : IRepositorioQuestoes` e troca-se a linha [12](../src/GeradorProvas.Apresentacao/Program.cs#L12)
+`RepositorioQuestoesSql : IRepositorioQuestoes` e troca-se a linha [13](../src/GeradorProvas.Apresentacao/Program.cs#L13)
 do `Program.cs`. Nenhum serviço muda.
 
 ---
@@ -337,11 +352,11 @@ Para treinar, tape a coluna da direita.
 
 | Pergunta | Onde mostrar |
 |---|---|
-| RF01: cadastrar questão | [QuestoesController `Cadastrar`](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L19-L24) → [ServicoCadastroQuestao `Cadastrar`](../src/GeradorProvas.Aplicacao/Servicos/ServicoCadastroQuestao.cs#L14-L28) |
-| RF02: consultar questão | [QuestoesController `Obter`](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L26-L28) → [ServicoConsultaQuestao `ObterPorId`](../src/GeradorProvas.Aplicacao/Servicos/ServicoConsultaQuestao.cs#L12-L18) |
-| RF03: listar questões | [QuestoesController `Listar`](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L30-L32) → [ServicoConsultaQuestao `Listar`](../src/GeradorProvas.Aplicacao/Servicos/ServicoConsultaQuestao.cs#L20-L28) → [Repositório `Listar`](../src/GeradorProvas.Infraestrutura/RepositorioQuestoesEmMemoria.cs#L33-L36) |
-| RF04: gerar prova | [ProvasController `Gerar`](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L19-L24) → [ServicoGeradorProva `GerarProva`](../src/GeradorProvas.Aplicacao/Servicos/ServicoGeradorProva.cs#L21-L36) |
-| RF05: consultar prova | [ProvasController `Obter`](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L26-L28) → [ServicoConsultaProva `ObterPorId`](../src/GeradorProvas.Aplicacao/Servicos/ServicoConsultaProva.cs#L12-L18) |
+| RF01: cadastrar questão | [QuestoesController `Cadastrar`](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L20-L28) → [ServicoCadastroQuestao `Cadastrar`](../src/GeradorProvas.Aplicacao/Servicos/ServicoCadastroQuestao.cs#L14-L28) |
+| RF02: consultar questão | [QuestoesController `Obter`](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L30-L35) → [ServicoConsultaQuestao `ObterPorId`](../src/GeradorProvas.Aplicacao/Servicos/ServicoConsultaQuestao.cs#L12-L18) |
+| RF03: listar questões | [QuestoesController `Listar`](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L37-L44) → [ServicoConsultaQuestao `Listar`](../src/GeradorProvas.Aplicacao/Servicos/ServicoConsultaQuestao.cs#L20-L28) → [Repositório `Listar`](../src/GeradorProvas.Infraestrutura/RepositorioQuestoesEmMemoria.cs#L33-L36) |
+| RF04: gerar prova | [ProvasController `Gerar`](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L20-L29) → [ServicoGeradorProva `GerarProva`](../src/GeradorProvas.Aplicacao/Servicos/ServicoGeradorProva.cs#L21-L36) |
+| RF05: consultar prova | [ProvasController `Obter`](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L31-L36) → [ServicoConsultaProva `ObterPorId`](../src/GeradorProvas.Aplicacao/Servicos/ServicoConsultaProva.cs#L12-L18) |
 | RN01: questão válida | [Questao, construtor](../src/GeradorProvas.Dominio/Questao.cs#L10-L20) (+ [Alternativa](../src/GeradorProvas.Dominio/Alternativa.cs#L7)) |
 | RN02: poucas questões → 422 | [ServicoGeradorProva `ValidarQuestoesSuficientes`](../src/GeradorProvas.Aplicacao/Servicos/ServicoGeradorProva.cs#L48-L55) + [Tratador](../src/GeradorProvas.Apresentacao/TratadorDeExcecoes.cs#L42) |
 | RN03: sorteio sem repetir | [ServicoGeradorProva `Sortear`](../src/GeradorProvas.Aplicacao/Servicos/ServicoGeradorProva.cs#L57-L59) + [Embaralhador](../src/GeradorProvas.Infraestrutura/EmbaralhadorAleatorio.cs#L15-L20) + [Prova `ValidarQuestoesSemRepeticao`](../src/GeradorProvas.Dominio/Prova.cs#L32-L38) |
@@ -361,8 +376,10 @@ Para treinar, tape a coluna da direita.
 | Onde filtra por disciplina e conteúdos? | [RepositorioQuestoes `Filtrar`](../src/GeradorProvas.Infraestrutura/RepositorioQuestoesEmMemoria.cs#L38-L39) |
 | Onde ficam guardados os dados? | listas privadas: [questões](../src/GeradorProvas.Infraestrutura/RepositorioQuestoesEmMemoria.cs#L8), [provas](../src/GeradorProvas.Infraestrutura/RepositorioProvasEmMemoria.cs#L8) |
 | Onde estão as rotas? | `[Route]` em [QuestoesController:7](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L7) e [ProvasController:7](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L7) |
-| Onde sai o `201 Created`? | `CreatedAtAction` em [QuestoesController:23](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L23) e [ProvasController:23](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L23) |
-| Onde as dependências são registradas? | [Program.cs:11-19](../src/GeradorProvas.Apresentacao/Program.cs#L11-L19) |
+| Onde sai o `201 Created`? | `CreatedAtAction` em [QuestoesController:27](../src/GeradorProvas.Apresentacao/Controllers/QuestoesController.cs#L27) e [ProvasController:28](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L28) |
+| Onde as dependências são registradas? | [Program.cs:12-20](../src/GeradorProvas.Apresentacao/Program.cs#L12-L20) |
+| Onde está o Swagger? | [Program.cs:10 e 26-28](../src/GeradorProvas.Apresentacao/Program.cs#L10-L28) + [DocumentacaoDaApi](../src/GeradorProvas.Apresentacao/Documentacao/DocumentacaoDaApi.cs) |
+| De onde vêm os exemplos do "Try it out"? | [ExemplosDaDocumentacao:14-26](../src/GeradorProvas.Apresentacao/Documentacao/ExemplosDaDocumentacao.cs#L14-L26) |
 
 ### Conteúdos da disciplina
 
@@ -370,11 +387,11 @@ Para treinar, tape a coluna da direita.
 |---|---|---|
 | Encapsulamento | [Questao:8 e 30](../src/GeradorProvas.Dominio/Questao.cs#L8-L30), [Prova:5 e 24](../src/GeradorProvas.Dominio/Prova.cs#L5-L24) | Lista privada, exposta só para leitura; propriedades só com `get`. |
 | SRP | pasta [`Servicos`](../src/GeradorProvas.Aplicacao/Servicos), [mapeadores](../src/GeradorProvas.Aplicacao/Mapeadores), [TratadorDeExcecoes](../src/GeradorProvas.Apresentacao/TratadorDeExcecoes.cs) | Cada classe tem um único motivo para mudar. |
-| OCP | [IEmbaralhador](../src/GeradorProvas.Aplicacao/Contratos/IEmbaralhador.cs) + [Program.cs:15](../src/GeradorProvas.Apresentacao/Program.cs#L15) | Comportamento novo = classe nova, sem alterar o serviço. |
+| OCP | [IEmbaralhador](../src/GeradorProvas.Aplicacao/Contratos/IEmbaralhador.cs) + [Program.cs:16](../src/GeradorProvas.Apresentacao/Program.cs#L16) | Comportamento novo = classe nova, sem alterar o serviço. |
 | LSP | [EmbaralhadorAleatorio](../src/GeradorProvas.Infraestrutura/EmbaralhadorAleatorio.cs) e [EmbaralhadorInvertido](../tests/GeradorProvas.Testes/Apoio/EmbaralhadorInvertido.cs) | Qualquer implementação substitui a outra. |
 | ISP | [IEmbaralhador](../src/GeradorProvas.Aplicacao/Contratos/IEmbaralhador.cs) (1 método), [IRepositorioProvas](../src/GeradorProvas.Aplicacao/Contratos/IRepositorioProvas.cs) (3) | Interfaces pequenas, uma por necessidade. |
 | DIP | [ServicoGeradorProva:7-19](../src/GeradorProvas.Aplicacao/Servicos/ServicoGeradorProva.cs#L7-L19) | O serviço depende de interfaces, não de classes concretas. |
-| Injeção de dependência | construtores + [Program.cs:11-19](../src/GeradorProvas.Apresentacao/Program.cs#L11-L19) | As dependências chegam prontas pelo construtor. |
+| Injeção de dependência | construtores + [Program.cs:12-20](../src/GeradorProvas.Apresentacao/Program.cs#L12-L20) | As dependências chegam prontas pelo construtor. |
 | Repository | [Contratos](../src/GeradorProvas.Aplicacao/Contratos) + [RepositorioQuestoesEmMemoria](../src/GeradorProvas.Infraestrutura/RepositorioQuestoesEmMemoria.cs) | Esconde onde e como os dados ficam guardados. |
 | Service Layer | pasta [`Servicos`](../src/GeradorProvas.Aplicacao/Servicos) | Os casos de uso ficam fora do controller. |
 | Strategy | [IEmbaralhador](../src/GeradorProvas.Aplicacao/Contratos/IEmbaralhador.cs) | Algoritmos de embaralhar intercambiáveis. |
@@ -385,7 +402,7 @@ Para treinar, tape a coluna da direita.
 
 ## 5. O caminho do `POST /provas` (para falar na apresentação)
 
-1. A requisição chega em [ProvasController.Gerar](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L19-L24). O JSON já vira um `GeracaoProvaDto`.
+1. A requisição chega em [ProvasController.Gerar](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L20-L29). O JSON já vira um `GeracaoProvaDto`.
 2. O controller chama [ServicoGeradorProva.GerarProva](../src/GeradorProvas.Aplicacao/Servicos/ServicoGeradorProva.cs#L21-L36).
 3. O serviço valida o pedido ([39-46](../src/GeradorProvas.Aplicacao/Servicos/ServicoGeradorProva.cs#L39-L46)).
 4. Pede ao repositório as questões do filtro ([RepositorioQuestoesEmMemoria.Filtrar](../src/GeradorProvas.Infraestrutura/RepositorioQuestoesEmMemoria.cs#L38-L39)).
@@ -394,7 +411,20 @@ Para treinar, tape a coluna da direita.
 7. Cria a [Prova](../src/GeradorProvas.Dominio/Prova.cs#L7-L16) com o [próximo id](../src/GeradorProvas.Infraestrutura/RepositorioProvasEmMemoria.cs#L15-L19). Ela confere nome, disciplina e repetição.
 8. Guarda no [RepositorioProvasEmMemoria](../src/GeradorProvas.Infraestrutura/RepositorioProvasEmMemoria.cs#L21-L25).
 9. Converte com o [MapeadorProva](../src/GeradorProvas.Aplicacao/Mapeadores/MapeadorProva.cs#L7-L13) (numera a partir de 1 e põe as letras).
-10. O controller responde `201 Created` com `Location: /provas/{id}` ([ProvasController:23](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L23)).
+10. O controller responde `201 Created` com `Location: /provas/{id}` ([ProvasController:28](../src/GeradorProvas.Apresentacao/Controllers/ProvasController.cs#L28)).
+
+### Demonstração pelo Swagger (`http://localhost:5000/swagger`)
+
+Com a API recém-iniciada, os exemplos já vêm preenchidos. Em cada rota é só clicar em
+**Try it out** e depois em **Execute**:
+
+1. `POST /questoes` → **201** com `{ "id": 1 }` (RF01).
+2. `GET /questoes/{id}` com id `1` → **200**, com as letras e a `letraCorreta` (RF02).
+3. `GET /questoes` com disciplina `POO II` → **200** com a lista (RF03).
+4. `POST /provas` → **201** com a prova numerada (RF04).
+5. `GET /provas/{id}` com id `1` → **200**, a mesma prova (RF05).
+6. Para mostrar a RN02: no `POST /provas`, troque `numeroQuestoes` para `10` → **422**, informando quantas questões existem.
+7. Para mostrar a RN06: `GET /questoes/{id}` com id `99` → **404**.
 
 ---
 
@@ -403,7 +433,7 @@ Para treinar, tape a coluna da direita.
 **Por que os repositórios são Singleton e os serviços Scoped?**
 O repositório guarda os dados numa lista. Se fosse criado de novo a cada requisição, os dados
 sumiriam. O serviço não guarda nada, então pode nascer e morrer a cada requisição
-([Program.cs:11-19](../src/GeradorProvas.Apresentacao/Program.cs#L11-L19)).
+([Program.cs:12-20](../src/GeradorProvas.Apresentacao/Program.cs#L12-L20)).
 
 **Por que o `Random` é injetado em vez de `new Random()` dentro do embaralhador?**
 Porque é uma dependência (DIP). Nos testes, isso permite passar um `Random` com semente fixa e
@@ -420,6 +450,14 @@ alternativa é a correta, e a entrada (`CadastroQuestaoDto`) não tem id, porque
 **Por que `IReadOnlyList` e `AsReadOnly()`?**
 Para ninguém de fora conseguir fazer `questao.Alternativas.Add(...)` e quebrar a regra das
 2 a 5 alternativas depois que a questão foi validada.
+
+**Os atributos do Swagger nos controllers não são regra de negócio no controller?**
+Não. `/// <summary>` e `[ProducesResponseType]` só descrevem a rota para a documentação: o texto
+da tela e os status possíveis. Tirando os dois, a API continua funcionando igual.
+
+**Por que o Swagger só liga em desenvolvimento?**
+Para a documentação e a tela de testes não ficarem expostas quando a API estiver em produção
+([Program.cs:26-28](../src/GeradorProvas.Apresentacao/Program.cs#L26-L28)).
 
 **Por que os mapeadores são `static`?**
 Eles não guardam estado: só convertem um objeto em outro. O próprio diagrama do enunciado marca
@@ -442,7 +480,7 @@ deixa aquele número sem uso. A trava garante que dois cadastros nunca recebam o
 
 ## 7. Onde estão os testes de cada parte
 
-`dotnet test` roda os 57 testes. A pasta de cada camada está em [`tests/GeradorProvas.Testes`](../tests/GeradorProvas.Testes):
+`dotnet test` roda os 62 testes. A pasta de cada camada está em [`tests/GeradorProvas.Testes`](../tests/GeradorProvas.Testes):
 
 | Se perguntarem do teste de... | Arquivo |
 |---|---|
@@ -454,3 +492,4 @@ deixa aquele número sem uso. A trava garante que dois cadastros nunca recebam o
 | Letras (RN04) | [ServicoConsultaQuestaoTestes](../tests/GeradorProvas.Testes/Aplicacao/ServicoConsultaQuestaoTestes.cs) |
 | RF05 | [ServicoConsultaProvaTestes](../tests/GeradorProvas.Testes/Aplicacao/ServicoConsultaProvaTestes.cs), [ProvasApiTestes](../tests/GeradorProvas.Testes/Api/ProvasApiTestes.cs) |
 | Contrato HTTP | [QuestoesApiTestes](../tests/GeradorProvas.Testes/Api/QuestoesApiTestes.cs), [ProvasApiTestes](../tests/GeradorProvas.Testes/Api/ProvasApiTestes.cs) |
+| Swagger e exemplos do "Try it out" | [DocumentacaoApiTestes](../tests/GeradorProvas.Testes/Api/DocumentacaoApiTestes.cs) |
